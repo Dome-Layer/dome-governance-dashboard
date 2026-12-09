@@ -42,20 +42,6 @@ export const AGENT_LABELS: Record<string, string> = {
   "agent-flow":            "Agent Flow",
 };
 
-export const ACTION_TYPE_LABELS: Record<string, string> = {
-  process_analysis:    "Analysis",
-  deliberation:        "Deliberation",
-  extraction:          "Extraction",
-  eval_judgment:       "Eval Judgment",
-  dashboard_generation:"Dashboard Gen",
-  qa_query:            "Q&A Query",
-  invoice_received:    "Invoice Received",
-  rules_evaluated:     "Rules Evaluated",
-  human_approval:      "Human Approval",
-  invoice_approved:    "Invoice Approved",
-  invoice_rejected:    "Invoice Rejected",
-};
-
 export interface EvalMetrics {
   agent_id: string;
   judge_model: string;

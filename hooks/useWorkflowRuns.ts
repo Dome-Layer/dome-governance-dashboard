@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
 import type { GovernanceEvent } from "@/types/governance";
+import { NOT_FOUND } from "./useGovernanceEvents";
 
 const TERMINAL = ["invoice_approved", "invoice_rejected"];
 
@@ -101,7 +102,7 @@ export function useWorkflowRun(runId: string) {
         .eq("workflow_run_id", runId)
         .order("timestamp", { ascending: true });
       if (qErr) setError(qErr.message);
-      else if (!data || data.length === 0) setError("Run not found.");
+      else if (!data || data.length === 0) setError(NOT_FOUND);
       else setRun(summarise(runId, data as GovernanceEvent[]));
       setLoading(false);
     })();

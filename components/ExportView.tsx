@@ -7,6 +7,10 @@ import { useAuth } from "@/context/AuthContext";
 import { AGENT_IDS, AGENT_LABELS, type EventFilters } from "@/types/governance";
 import { loadAllForExport } from "@/hooks/useGovernanceEvents";
 import { createElement } from "react";
+import { useLocale } from "@dome-layer/dome-ui";
+import { useT } from "@/lib/i18n";
+import { MESSAGES } from "@/lib/messages";
+import { INTL_LOCALES } from "@dome-layer/dome-ui/utils";
 
 const inputBase =
   "text-sm rounded-dome border px-3 py-2 bg-transparent focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)] w-full";
@@ -18,6 +22,8 @@ export function ExportView() {
   const [agents, setAgents]     = useState<string[]>([]);
   const [generating, setGenerating] = useState(false);
   const [error, setError]       = useState<string | null>(null);
+  const t = useT();
+  const locale = useLocale();
 
   function toggleAgent(id: string) {
     setAgents((prev) =>
@@ -37,7 +43,7 @@ export function ExportView() {
 
       const events = await loadAllForExport(filters);
       if (!events.length) {
-        setError("No events match the selected filters.");
+        setError(t.export.noEvents);
         setGenerating(false);
         return;
       }
@@ -51,6 +57,8 @@ export function ExportView() {
       const element = createElement(AuditPdfDocument, {
         events,
         generatedAt: new Date().toISOString(),
+        t: MESSAGES[locale],
+        intl: INTL_LOCALES[locale],
         userEmail: user?.email,
         filters: {
           dateFrom: dateFrom || undefined,
@@ -64,11 +72,11 @@ export function ExportView() {
       const url  = URL.createObjectURL(blob);
       const a    = document.createElement("a");
       a.href     = url;
-      a.download = `dome-audit-${new Date().toISOString().slice(0, 10)}.pdf`;
+      a.download = `${t.pdf.fileName}-${new Date().toISOString().slice(0, 10)}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "PDF generation failed.");
+      setError(e instanceof Error ? e.message : t.export.failed);
     }
     setGenerating(false);
   }
@@ -79,15 +87,14 @@ export function ExportView() {
       style={{ background: "var(--color-bg-base)", borderColor: "var(--color-border-default)" }}
     >
       <p className="text-sm mb-6 leading-relaxed" style={{ color: "var(--color-text-secondary)" }}>
-        Generate a PDF audit report from your governance events. The report includes a
-        summary and a full event table with confidence scores and review decisions.
+        {t.export.intro}
       </p>
 
       {/* Date range */}
       <div className="grid grid-cols-2 gap-3 mb-5">
         <div>
           <label className="text-xs font-semibold uppercase tracking-dome block mb-1.5" style={{ color: "var(--color-text-tertiary)" }}>
-            From
+            {t.export.from}
           </label>
           <input
             type="date"
@@ -99,7 +106,7 @@ export function ExportView() {
         </div>
         <div>
           <label className="text-xs font-semibold uppercase tracking-dome block mb-1.5" style={{ color: "var(--color-text-tertiary)" }}>
-            To
+            {t.export.to}
           </label>
           <input
             type="date"
@@ -114,7 +121,7 @@ export function ExportView() {
       {/* Agent filter */}
       <div className="mb-6">
         <label className="text-xs font-semibold uppercase tracking-dome block mb-1.5" style={{ color: "var(--color-text-tertiary)" }}>
-          Tools (leave empty for all)
+          {t.export.tools}
         </label>
         <div className="flex flex-wrap gap-1.5">
           {AGENT_IDS.map((id) => {
@@ -141,18 +148,18 @@ export function ExportView() {
         {generating ? (
           <>
             <Loader size={14} className="animate-spin" />
-            Generating…
+            {t.export.generating}
           </>
         ) : (
           <>
             <Download size={14} />
-            Generate PDF
+            {t.export.generate}
           </>
         )}
       </button>
 
       <p className="text-xs mt-3 text-center" style={{ color: "var(--color-text-tertiary)" }}>
-        Reports include up to 1 000 events, newest first.
+        {t.export.limit}
       </p>
     </div>
   );

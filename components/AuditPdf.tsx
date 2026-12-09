@@ -6,7 +6,8 @@ import {
   Text,
   StyleSheet,
 } from "@react-pdf/renderer";
-import { AGENT_LABELS, ACTION_TYPE_LABELS, type GovernanceEvent } from "@/types/governance";
+import { AGENT_LABELS, type GovernanceEvent } from "@/types/governance";
+import { actionLabel, reviewLabel, type Messages } from "@/lib/messages";
 
 const styles = StyleSheet.create({
   page:        { padding: 40, fontSize: 9, fontFamily: "Helvetica" },
@@ -27,19 +28,25 @@ const styles = StyleSheet.create({
   statValue:   { fontSize: 14, fontWeight: "bold", color: "#111" },
 });
 
-function confidenceLabel(c: number | null): string {
-  if (c === null) return "N/A";
-  return `${(c * 100).toFixed(0)}%`;
+function confidenceLabel(c: number | null, intl: string, na: string): string {
+  if (c === null) return na;
+  return c.toLocaleString(intl, { style: "percent", maximumFractionDigits: 0 });
 }
 
 interface Props {
   events: GovernanceEvent[];
   generatedAt: string;
+  /** The visitor's catalogue and Intl locale: the PDF is rendered outside React's tree, so they come as props. */
+  t: Messages;
+  intl: string;
   userEmail?: string;
   filters?: { dateFrom?: string; dateTo?: string; agents?: string[] };
 }
 
-export function AuditPdfDocument({ events, generatedAt, userEmail, filters }: Props) {
+export function AuditPdfDocument({ events, generatedAt, t, intl, userEmail, filters }: Props) {
+  const p = t.pdf;
+  const n = (v: number) => v.toLocaleString(intl);
+  const conf = (c: number | null) => confidenceLabel(c, intl, t.notAvailable);
   const hilRequired    = events.filter((e) => e.human_in_loop === "required").length;
   const hilRecommended = events.filter((e) => e.human_in_loop === "recommended").length;
   const lowConf        = events.filter((e) => e.confidence !== null && e.confidence < 0.65).length;
@@ -48,83 +55,81 @@ export function AuditPdfDocument({ events, generatedAt, userEmail, filters }: Pr
 
   return (
     <Document
-      title="DOME Governance Audit Report"
+      title={p.title}
       author="Dome Governance Dashboard"
       creator="Dome Governance Dashboard"
     >
       <Page size="A4" style={styles.page}>
         {/* Cover */}
-        <Text style={styles.title}>DOME Governance Audit Report</Text>
-        <Text style={styles.subtitle}>Generated: {new Date(generatedAt).toLocaleString()}</Text>
-        {userEmail && <Text style={styles.subtitle}>User: {userEmail}</Text>}
+        <Text style={styles.title}>{p.title}</Text>
+        <Text style={styles.subtitle}>{p.generated}: {new Date(generatedAt).toLocaleString(intl)}</Text>
+        {userEmail && <Text style={styles.subtitle}>{p.user}: {userEmail}</Text>}
         {filters?.dateFrom && (
           <Text style={styles.subtitle}>
-            Period: {filters.dateFrom}{filters.dateTo ? ` to ${filters.dateTo}` : ""}
+            {p.period}: {filters.dateFrom}{filters.dateTo ? ` ${p.periodTo} ${filters.dateTo}` : ""}
           </Text>
         )}
         {filters?.agents?.length && (
           <Text style={styles.subtitle}>
-            Tools: {filters.agents.map((a) => AGENT_LABELS[a] ?? a).join(", ")}
+            {p.tools}: {filters.agents.map((a) => AGENT_LABELS[a] ?? a).join(", ")}
           </Text>
         )}
 
         <View style={styles.divider} />
 
         {/* Summary */}
-        <Text style={styles.section}>Summary</Text>
+        <Text style={styles.section}>{p.summary}</Text>
         <View style={styles.statGrid}>
           <View style={styles.statBox}>
-            <Text style={styles.statLabel}>Total events</Text>
-            <Text style={styles.statValue}>{events.length}</Text>
+            <Text style={styles.statLabel}>{p.total}</Text>
+            <Text style={styles.statValue}>{n(events.length)}</Text>
           </View>
           <View style={styles.statBox}>
-            <Text style={styles.statLabel}>Review required</Text>
-            <Text style={styles.statValue}>{hilRequired}</Text>
+            <Text style={styles.statLabel}>{p.reviewRequired}</Text>
+            <Text style={styles.statValue}>{n(hilRequired)}</Text>
           </View>
           <View style={styles.statBox}>
-            <Text style={styles.statLabel}>Review recommended</Text>
-            <Text style={styles.statValue}>{hilRecommended}</Text>
+            <Text style={styles.statLabel}>{p.reviewRecommended}</Text>
+            <Text style={styles.statValue}>{n(hilRecommended)}</Text>
           </View>
           <View style={styles.statBox}>
-            <Text style={styles.statLabel}>Low confidence</Text>
-            <Text style={styles.statValue}>{lowConf}</Text>
+            <Text style={styles.statLabel}>{p.lowConfidence}</Text>
+            <Text style={styles.statValue}>{n(lowConf)}</Text>
           </View>
           <View style={styles.statBox}>
-            <Text style={styles.statLabel}>Avg confidence</Text>
-            <Text style={styles.statValue}>{confidenceLabel(avgConf)}</Text>
+            <Text style={styles.statLabel}>{p.avgConfidence}</Text>
+            <Text style={styles.statValue}>{conf(avgConf)}</Text>
           </View>
         </View>
 
         {/* Event table */}
-        <Text style={styles.section}>Events ({events.length})</Text>
+        <Text style={styles.section}>{p.events(n(events.length))}</Text>
         <View style={styles.headerRow}>
-          <Text style={[styles.cellHdr, { flex: 2 }]}>Timestamp</Text>
-          <Text style={styles.cellHdr}>Tool</Text>
-          <Text style={styles.cellHdr}>Action</Text>
-          <Text style={styles.cellHdrWide}>Summary</Text>
-          <Text style={styles.cellHdr}>Confidence</Text>
-          <Text style={styles.cellHdr}>Review</Text>
+          <Text style={[styles.cellHdr, { flex: 2 }]}>{p.headers[0]}</Text>
+          <Text style={styles.cellHdr}>{p.headers[1]}</Text>
+          <Text style={styles.cellHdr}>{p.headers[2]}</Text>
+          <Text style={styles.cellHdrWide}>{p.headers[3]}</Text>
+          <Text style={styles.cellHdr}>{p.headers[4]}</Text>
+          <Text style={styles.cellHdr}>{p.headers[5]}</Text>
         </View>
 
         {events.map((ev) => (
           <View key={ev.id} style={styles.row}>
             <Text style={[styles.cell, { flex: 2 }]}>
-              {new Date(ev.timestamp).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}
+              {new Date(ev.timestamp).toLocaleString(intl, { dateStyle: "short", timeStyle: "short" })}
             </Text>
             <Text style={styles.cell}>{AGENT_LABELS[ev.agent_id] ?? ev.agent_id}</Text>
-            <Text style={styles.cell}>{ACTION_TYPE_LABELS[ev.action_type] ?? ev.action_type}</Text>
+            <Text style={styles.cell}>{actionLabel(t, ev.action_type)}</Text>
             <Text style={styles.cellWide}>{ev.output_summary.slice(0, 120)}{ev.output_summary.length > 120 ? "…" : ""}</Text>
-            <Text style={styles.cell}>{confidenceLabel(ev.confidence)}</Text>
-            <Text style={styles.cell}>{ev.human_in_loop === "not_required" ? "Not req." : ev.human_in_loop}</Text>
+            <Text style={styles.cell}>{conf(ev.confidence)}</Text>
+            <Text style={styles.cell}>{reviewLabel(t, ev.human_in_loop)}</Text>
           </View>
         ))}
 
         {/* Footer */}
         <View style={{ marginTop: 24 }}>
           <Text style={{ fontSize: 7, color: "#9ca3af" }}>
-            This report was generated by the DOME Governance Dashboard. Events are immutable audit records
-            written by DOME AI tools and stored in a governed database with row-level security.
-            Input hashes and timestamps provide tamper evidence.
+            {p.footer}
           </Text>
         </View>
       </Page>
