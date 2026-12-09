@@ -4,6 +4,9 @@ import { useState, useEffect, useCallback } from "react";
 import { getSupabaseClient } from "@/lib/supabase";
 import type { GovernanceEvent, EventFilters } from "@/types/governance";
 
+/** Set as the error when a record does not exist, so the page can word it in the visitor's language. */
+export const NOT_FOUND = "not-found";
+
 export const PAGE_SIZE = 20;
 
 function buildQuery(
@@ -57,7 +60,7 @@ export function useGovernanceEvent(id: string) {
     async function load() {
       // The bare /events/_ shell has no id (static export, lib/routeId.ts).
       if (!id) {
-        setError("Event not found.");
+        setError(NOT_FOUND);
         setLoading(false);
         return;
       }
@@ -69,7 +72,7 @@ export function useGovernanceEvent(id: string) {
         .eq("id", id)
         .single();
       if (qErr) {
-        setError(qErr.code === "PGRST116" ? "Event not found." : qErr.message);
+        setError(qErr.code === "PGRST116" ? NOT_FOUND : qErr.message);
       } else {
         setEvent(data as GovernanceEvent);
       }

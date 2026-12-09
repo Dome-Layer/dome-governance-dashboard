@@ -3,29 +3,16 @@
 import Link from "next/link";
 import { AuthGuard } from "@dome-layer/dome-ui";
 import { LayoutGrid, FileText, ShieldCheck, Download } from "lucide-react";
+import { useT } from "@/lib/i18n";
 
 const sections = [
-  {
-    href: "/events",
-    icon: LayoutGrid,
-    label: "Event Log",
-    desc: "Browse and filter all governance events across every tool.",
-  },
-  {
-    href: "/compliance",
-    icon: ShieldCheck,
-    label: "Compliance",
-    desc: "Rules triggered, human-in-loop decisions, and confidence distribution.",
-  },
-  {
-    href: "/export",
-    icon: Download,
-    label: "PDF Export",
-    desc: "Generate a downloadable audit report for any date range.",
-  },
-];
+  { href: "/events", icon: LayoutGrid, key: "events" },
+  { href: "/compliance", icon: ShieldCheck, key: "compliance" },
+  { href: "/export", icon: Download, key: "export" },
+] as const;
 
 export default function DashboardPage() {
+  const t = useT();
   return (
     <AuthGuard>
       <main className="flex-1 max-w-[1152px] mx-auto w-full px-6 md:px-8 py-12 section-animate section-delay-0">
@@ -47,13 +34,12 @@ export default function DashboardPage() {
             className="text-sm max-w-xl"
             style={{ color: "var(--color-text-secondary)" }}
           >
-            Audit trail and compliance reporting for all DOME AI tools: Process
-            Analyzer, LLM Council, Document Intelligence, and Data Intelligence.
+            {t.home.intro}
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {sections.map(({ href, icon: Icon, label, desc }, i) => (
+          {sections.map(({ href, icon: Icon, key }, i) => (
             <Link
               key={href}
               href={href}
@@ -73,14 +59,14 @@ export default function DashboardPage() {
                   className="font-semibold text-sm"
                   style={{ color: "var(--color-text-primary)" }}
                 >
-                  {label}
+                  {t.home[key].label}
                 </span>
               </div>
               <p
                 className="text-sm leading-relaxed"
                 style={{ color: "var(--color-text-secondary)" }}
               >
-                {desc}
+                {t.home[key].desc}
               </p>
             </Link>
           ))}

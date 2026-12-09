@@ -5,7 +5,10 @@ import { usePathname } from "next/navigation";
 import { idFromPath } from "@/lib/routeId";
 import Link from "next/link";
 import { useWorkflowRun } from "@/hooks/useWorkflowRuns";
-import { AGENT_LABELS, ACTION_TYPE_LABELS, type GovernanceEvent } from "@/types/governance";
+import { AGENT_LABELS, type GovernanceEvent } from "@/types/governance";
+import { NOT_FOUND } from "@/hooks/useGovernanceEvents";
+import { percent, useIntlLocale, useT } from "@/lib/i18n";
+import { actionLabel, reviewLabel } from "@/lib/messages";
 
 type BadgeVariant = "default" | "accent" | "warning" | "error" | "success";
 
@@ -17,6 +20,8 @@ function hilVariant(hil: string): BadgeVariant {
 }
 
 function TimelineItem({ ev, last }: { ev: GovernanceEvent; last: boolean }) {
+  const t = useT();
+  const intl = useIntlLocale();
   return (
     <li className="relative pl-8 pb-6">
       {!last && (
@@ -34,10 +39,10 @@ function TimelineItem({ ev, last }: { ev: GovernanceEvent; last: boolean }) {
       <div className="flex items-center gap-2 flex-wrap">
         <Badge variant="accent">{AGENT_LABELS[ev.agent_id] ?? ev.agent_id}</Badge>
         <span className="text-sm font-medium" style={{ color: "var(--color-text-primary)" }}>
-          {ACTION_TYPE_LABELS[ev.action_type] ?? ev.action_type}
+          {actionLabel(t, ev.action_type)}
         </span>
         <span className="text-xs tabular-nums" style={{ color: "var(--color-text-tertiary)" }}>
-          {new Date(ev.timestamp).toLocaleTimeString(undefined, {
+          {new Date(ev.timestamp).toLocaleTimeString(intl, {
             hour: "2-digit",
             minute: "2-digit",
             second: "2-digit",
@@ -50,11 +55,11 @@ function TimelineItem({ ev, last }: { ev: GovernanceEvent; last: boolean }) {
       <div className="flex items-center gap-2 mt-2 flex-wrap">
         {ev.confidence !== null && (
           <span className="text-xs tabular-nums" style={{ color: "var(--color-text-tertiary)" }}>
-            confidence {Math.round(ev.confidence * 100)}%
+            {t.runs.confidence(percent(ev.confidence, intl))}
           </span>
         )}
         {ev.human_in_loop && ev.human_in_loop !== "not_required" && (
-          <Badge variant={hilVariant(ev.human_in_loop)}>{ev.human_in_loop.replace("_", " ")}</Badge>
+          <Badge variant={hilVariant(ev.human_in_loop)}>{reviewLabel(t, ev.human_in_loop)}</Badge>
         )}
         {ev.rules_triggered.map((r) => (
           <Badge key={r} variant="error">
@@ -69,22 +74,23 @@ function TimelineItem({ ev, last }: { ev: GovernanceEvent; last: boolean }) {
 export default function WorkflowRunClient() {
   const runId = idFromPath(usePathname());
   const { run, loading, error } = useWorkflowRun(runId);
+  const t = useT();
 
   return (
     <AuthGuard>
       <main className="flex-1 max-w-[820px] mx-auto w-full px-6 md:px-8 py-10">
         <Link href="/runs" className="text-sm" style={{ color: "var(--color-text-accent)" }}>
-          ← Back to workflow runs
+          {t.runs.back}
         </Link>
 
         {loading && (
           <p className="text-sm mt-6" style={{ color: "var(--color-text-secondary)" }}>
-            Loading…
+            {t.loading}
           </p>
         )}
         {error && (
           <p className="text-sm mt-6" style={{ color: "var(--color-error)" }}>
-            {error}
+            {error === NOT_FOUND ? t.runs.notFound : error}
           </p>
         )}
 
@@ -94,7 +100,7 @@ export default function WorkflowRunClient() {
               className="text-xl font-semibold mt-4 mb-1 tracking-dome-tight"
               style={{ color: "var(--color-text-primary)" }}
             >
-              {run.vendor ?? "Workflow run"}
+              {run.vendor ?? t.runs.untitled}
             </h1>
             <p className="font-mono text-xs mb-6" style={{ color: "var(--color-text-tertiary)" }}>
               {run.workflow_run_id}

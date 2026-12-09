@@ -3,13 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ToolHeader } from "@dome-layer/dome-ui";
-
-const navLinks = [
-  { label: "Events", href: "/events" },
-  { label: "Workflow", href: "/runs" },
-  { label: "Compliance", href: "/compliance" },
-  { label: "Export", href: "/export" },
-];
+import { useT } from "@/lib/i18n";
 
 function renderLink(props: {
   href: string;
@@ -36,12 +30,20 @@ function renderLink(props: {
 
 export function NavHeader() {
   const pathname = usePathname();
+  const t = useT();
+  const navLinks = [
+    { label: t.nav.events, href: "/events" },
+    { label: t.nav.workflow, href: "/runs" },
+    { label: t.nav.compliance, href: "/compliance" },
+    { label: t.nav.export, href: "/export" },
+  ];
 
   return (
     <ToolHeader
       toolName="Governance Dashboard"
       renderLink={renderLink}
       navLinks={navLinks}
+      languages
       currentPath={pathname ?? undefined}
     />
   );

@@ -2,6 +2,7 @@
 
 import { Badge } from "@dome-layer/dome-ui";
 import { AGENT_IDS, AGENT_LABELS, type EventFilters } from "@/types/governance";
+import { useT } from "@/lib/i18n";
 
 interface Props {
   filters: EventFilters;
@@ -12,6 +13,7 @@ const inputBase =
   "text-sm rounded-dome border px-3 py-1.5 bg-transparent focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)]";
 
 export function EventFilters({ filters, onChange }: Props) {
+  const t = useT();
   function update(patch: Partial<EventFilters>) {
     onChange({ ...filters, ...patch });
   }
@@ -46,7 +48,7 @@ export function EventFilters({ filters, onChange }: Props) {
             className="text-xs font-semibold uppercase tracking-dome"
             style={{ color: "var(--color-text-tertiary)" }}
           >
-            Tool
+            {t.filters.tool}
           </label>
           <div className="flex flex-wrap gap-1.5">
             {AGENT_IDS.map((id) => {
@@ -73,7 +75,7 @@ export function EventFilters({ filters, onChange }: Props) {
               className="text-xs font-semibold uppercase tracking-dome"
               style={{ color: "var(--color-text-tertiary)" }}
             >
-              From
+              {t.filters.from}
             </label>
             <input
               type="date"
@@ -88,7 +90,7 @@ export function EventFilters({ filters, onChange }: Props) {
               className="text-xs font-semibold uppercase tracking-dome"
               style={{ color: "var(--color-text-tertiary)" }}
             >
-              To
+              {t.filters.to}
             </label>
             <input
               type="date"
@@ -106,7 +108,7 @@ export function EventFilters({ filters, onChange }: Props) {
             className="text-xs font-semibold uppercase tracking-dome"
             style={{ color: "var(--color-text-tertiary)" }}
           >
-            Human review
+            {t.filters.review}
           </label>
           <select
             value={filters.human_in_loop ?? ""}
@@ -114,10 +116,10 @@ export function EventFilters({ filters, onChange }: Props) {
             className={inputBase}
             style={{ borderColor: "var(--color-border-default)", color: "var(--color-text-primary)" }}
           >
-            <option value="">All</option>
-            <option value="required">Required</option>
-            <option value="recommended">Recommended</option>
-            <option value="not_required">Not required</option>
+            <option value="">{t.filters.all}</option>
+            <option value="required">{t.review.required}</option>
+            <option value="recommended">{t.review.recommended}</option>
+            <option value="not_required">{t.review.not_required}</option>
           </select>
         </div>
 
@@ -127,7 +129,7 @@ export function EventFilters({ filters, onChange }: Props) {
             className="text-xs font-semibold uppercase tracking-dome"
             style={{ color: "var(--color-text-tertiary)" }}
           >
-            Min confidence
+            {t.filters.minConfidence}
           </label>
           <select
             value={filters.min_confidence ?? ""}
@@ -138,10 +140,10 @@ export function EventFilters({ filters, onChange }: Props) {
             className={inputBase}
             style={{ borderColor: "var(--color-border-default)", color: "var(--color-text-primary)" }}
           >
-            <option value="">Any</option>
-            <option value="0.8">≥ 0.8 (high)</option>
-            <option value="0.65">≥ 0.65 (medium)</option>
-            <option value="0.5">≥ 0.5 (low)</option>
+            <option value="">{t.filters.any}</option>
+            <option value="0.8">{t.filters.high}</option>
+            <option value="0.65">{t.filters.medium}</option>
+            <option value="0.5">{t.filters.low}</option>
           </select>
         </div>
 
@@ -153,7 +155,7 @@ export function EventFilters({ filters, onChange }: Props) {
             className="text-xs font-medium underline underline-offset-2 self-end pb-2"
             style={{ color: "var(--color-text-tertiary)" }}
           >
-            Clear filters
+            {t.filters.clear}
           </button>
         )}
       </div>

@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { Badge } from "@dome-layer/dome-ui";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { AGENT_LABELS, ACTION_TYPE_LABELS, type GovernanceEvent } from "@/types/governance";
+import { AGENT_LABELS, type GovernanceEvent } from "@/types/governance";
+import { percent, useIntlLocale, useT } from "@/lib/i18n";
+import { actionLabel, reviewLabel } from "@/lib/messages";
 import { PAGE_SIZE } from "@/hooks/useGovernanceEvents";
 
 function confidenceVariant(c: number | null) {
@@ -40,6 +42,9 @@ interface Props {
 
 export function EventsTable({ events, total, page, onPageChange, loading, error }: Props) {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const t = useT();
+  const intl = useIntlLocale();
+  const n = (v: number) => v.toLocaleString(intl);
 
   if (loading) return <Skeleton />;
   if (error) {
@@ -52,7 +57,7 @@ export function EventsTable({ events, total, page, onPageChange, loading, error 
   if (!events.length) {
     return (
       <p className="text-sm py-12 text-center" style={{ color: "var(--color-text-tertiary)" }}>
-        No events match the current filters.
+        {t.events.none}
       </p>
     );
   }
@@ -60,14 +65,20 @@ export function EventsTable({ events, total, page, onPageChange, loading, error 
   return (
     <div>
       <p className="text-xs mb-3" style={{ color: "var(--color-text-tertiary)" }}>
-        {total} event{total !== 1 ? "s" : ""} · page {page} of {totalPages}
+        {t.events.count(total, n(total), n(page), n(totalPages))}
       </p>
 
-      <div className="overflow-x-auto rounded-dome-card border" style={{ borderColor: "var(--color-border-default)" }}>
+      <div
+        className="overflow-x-auto rounded-dome-card border"
+        style={{ borderColor: "var(--color-border-default)" }}
+        tabIndex={0}
+        role="region"
+        aria-label={t.events.tableLabel}
+      >
         <table className="w-full text-sm">
           <thead>
             <tr style={{ borderBottom: "1px solid var(--color-border-default)", background: "var(--color-bg-muted)" }}>
-              {["Timestamp", "Tool", "Action", "Summary", "Confidence", "Review"].map((h) => (
+              {t.events.headers.map((h) => (
                 <th
                   key={h}
                   className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-dome whitespace-nowrap"
@@ -88,13 +99,13 @@ export function EventsTable({ events, total, page, onPageChange, loading, error 
                 }}
               >
                 <td className="px-4 py-3 whitespace-nowrap tabular-nums text-xs" style={{ color: "var(--color-text-secondary)" }}>
-                  {new Date(ev.timestamp).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+                  {new Date(ev.timestamp).toLocaleString(intl, { dateStyle: "medium", timeStyle: "short" })}
                 </td>
                 <td className="px-4 py-3">
                   <Badge variant="accent">{AGENT_LABELS[ev.agent_id] ?? ev.agent_id}</Badge>
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap text-xs" style={{ color: "var(--color-text-secondary)" }}>
-                  {ACTION_TYPE_LABELS[ev.action_type] ?? ev.action_type}
+                  {actionLabel(t, ev.action_type)}
                 </td>
                 <td className="px-4 py-3 max-w-xs">
                   <Link
@@ -108,15 +119,15 @@ export function EventsTable({ events, total, page, onPageChange, loading, error 
                 <td className="px-4 py-3 whitespace-nowrap">
                   {ev.confidence !== null ? (
                     <Badge variant={confidenceVariant(ev.confidence)}>
-                      {(ev.confidence * 100).toFixed(0)}%
+                      {percent(ev.confidence, intl)}
                     </Badge>
                   ) : (
-                    <span style={{ color: "var(--color-text-tertiary)" }}>N/A</span>
+                    <span style={{ color: "var(--color-text-tertiary)" }}>{t.notAvailable}</span>
                   )}
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap">
                   <Badge variant={hilVariant(ev.human_in_loop)}>
-                    {ev.human_in_loop === "not_required" ? "Not required" : ev.human_in_loop.charAt(0).toUpperCase() + ev.human_in_loop.slice(1)}
+                    {reviewLabel(t, ev.human_in_loop)}
                   </Badge>
                 </td>
               </tr>
@@ -133,12 +144,12 @@ export function EventsTable({ events, total, page, onPageChange, loading, error 
             disabled={page === 1}
             className="p-1.5 rounded-dome border disabled:opacity-40"
             style={{ borderColor: "var(--color-border-default)" }}
-            aria-label="Previous page"
+            aria-label={t.events.previous}
           >
             <ChevronLeft size={14} style={{ color: "var(--color-text-secondary)" }} />
           </button>
           <span className="text-xs" style={{ color: "var(--color-text-secondary)" }}>
-            {page} / {totalPages}
+            {n(page)} / {n(totalPages)}
           </span>
           <button
             type="button"
@@ -146,7 +157,7 @@ export function EventsTable({ events, total, page, onPageChange, loading, error 
             disabled={page === totalPages}
             className="p-1.5 rounded-dome border disabled:opacity-40"
             style={{ borderColor: "var(--color-border-default)" }}
-            aria-label="Next page"
+            aria-label={t.events.next}
           >
             <ChevronRight size={14} style={{ color: "var(--color-text-secondary)" }} />
           </button>
