@@ -61,7 +61,7 @@ export function EventDetail({ event, loading, error }: Props) {
         <p className="text-sm mb-4" style={{ color: "var(--color-text-secondary)" }}>
           {error && error !== NOT_FOUND ? error : t.detail.notFound}
         </p>
-        <Link href="/events" className="text-sm font-medium" style={{ color: "var(--color-accent)" }}>
+        <Link href="/events" className="text-sm font-medium" style={{ color: "var(--color-text-accent)" }}>
           {t.detail.back}
         </Link>
       </div>
