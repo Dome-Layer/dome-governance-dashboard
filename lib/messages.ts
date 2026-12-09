@@ -33,6 +33,7 @@ const en = {
   nav: { events: "Events", workflow: "Workflow", compliance: "Compliance", export: "Export" },
   notAvailable: "N/A",
   loading: "Loading…",
+  notFound: { title: "Page not found", body: "This page does not exist.", back: "Back to the dashboard" },
   actionType: {
     process_analysis: "Analysis",
     deliberation: "Deliberation",
@@ -178,6 +179,7 @@ const it: Messages = {
   nav: { events: "Eventi", workflow: "Workflow", compliance: "Conformità", export: "Esporta" },
   notAvailable: "N/D",
   loading: "Caricamento…",
+  notFound: { title: "Pagina non trovata", body: "Questa pagina non esiste.", back: "Torna alla dashboard" },
   actionType: {
     process_analysis: "Analisi",
     deliberation: "Deliberazione",
@@ -320,6 +322,7 @@ const nl: Messages = {
   nav: { events: "Gebeurtenissen", workflow: "Workflow", compliance: "Compliance", export: "Exporteren" },
   notAvailable: "n.v.t.",
   loading: "Laden…",
+  notFound: { title: "Pagina niet gevonden", body: "Deze pagina bestaat niet.", back: "Terug naar het dashboard" },
   actionType: {
     process_analysis: "Analyse",
     deliberation: "Beraadslaging",
@@ -463,6 +466,7 @@ const de: Messages = {
   nav: { events: "Ereignisse", workflow: "Workflow", compliance: "Compliance", export: "Export" },
   notAvailable: "k. A.",
   loading: "Wird geladen…",
+  notFound: { title: "Seite nicht gefunden", body: "Diese Seite gibt es nicht.", back: "Zurück zum Dashboard" },
   actionType: {
     process_analysis: "Analyse",
     deliberation: "Beratung",

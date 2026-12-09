@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Download, Loader } from "lucide-react";
 import { Badge } from "@dome-layer/dome-ui";
 import { useAuth } from "@/context/AuthContext";
@@ -24,6 +24,7 @@ export function ExportView() {
   const [error, setError]       = useState<string | null>(null);
   const t = useT();
   const locale = useLocale();
+  const id = useId();
 
   function toggleAgent(id: string) {
     setAgents((prev) =>
@@ -93,10 +94,11 @@ export function ExportView() {
       {/* Date range */}
       <div className="grid grid-cols-2 gap-3 mb-5">
         <div>
-          <label className="text-xs font-semibold uppercase tracking-dome block mb-1.5" style={{ color: "var(--color-text-tertiary)" }}>
+          <label htmlFor={`${id}-from`} className="text-xs font-semibold uppercase tracking-dome block mb-1.5" style={{ color: "var(--color-text-tertiary)" }}>
             {t.export.from}
           </label>
           <input
+            id={`${id}-from`}
             type="date"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
@@ -105,10 +107,11 @@ export function ExportView() {
           />
         </div>
         <div>
-          <label className="text-xs font-semibold uppercase tracking-dome block mb-1.5" style={{ color: "var(--color-text-tertiary)" }}>
+          <label htmlFor={`${id}-to`} className="text-xs font-semibold uppercase tracking-dome block mb-1.5" style={{ color: "var(--color-text-tertiary)" }}>
             {t.export.to}
           </label>
           <input
+            id={`${id}-to`}
             type="date"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
@@ -120,15 +123,15 @@ export function ExportView() {
 
       {/* Agent filter */}
       <div className="mb-6">
-        <label className="text-xs font-semibold uppercase tracking-dome block mb-1.5" style={{ color: "var(--color-text-tertiary)" }}>
+        <span id={`${id}-tools`} className="text-xs font-semibold uppercase tracking-dome block mb-1.5" style={{ color: "var(--color-text-tertiary)" }}>
           {t.export.tools}
-        </label>
-        <div className="flex flex-wrap gap-1.5">
-          {AGENT_IDS.map((id) => {
-            const active = agents.includes(id);
+        </span>
+        <div role="group" aria-labelledby={`${id}-tools`} className="flex flex-wrap gap-1.5">
+          {AGENT_IDS.map((agentId) => {
+            const active = agents.includes(agentId);
             return (
-              <button key={id} type="button" onClick={() => toggleAgent(id)}>
-                <Badge variant={active ? "accent" : "default"}>{AGENT_LABELS[id]}</Badge>
+              <button key={agentId} type="button" aria-pressed={active} onClick={() => toggleAgent(agentId)}>
+                <Badge variant={active ? "accent" : "default"}>{AGENT_LABELS[agentId]}</Badge>
               </button>
             );
           })}

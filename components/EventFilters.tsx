@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { Badge } from "@dome-layer/dome-ui";
 import { AGENT_IDS, AGENT_LABELS, type EventFilters } from "@/types/governance";
 import { useT } from "@/lib/i18n";
@@ -14,6 +15,7 @@ const inputBase =
 
 export function EventFilters({ filters, onChange }: Props) {
   const t = useT();
+  const id = useId();
   function update(patch: Partial<EventFilters>) {
     onChange({ ...filters, ...patch });
   }
@@ -44,23 +46,25 @@ export function EventFilters({ filters, onChange }: Props) {
       <div className="flex flex-wrap gap-4 items-end">
         {/* Agent filter */}
         <div className="flex flex-col gap-1.5">
-          <label
+          <span
+            id={`${id}-tool`}
             className="text-xs font-semibold uppercase tracking-dome"
             style={{ color: "var(--color-text-tertiary)" }}
           >
             {t.filters.tool}
-          </label>
-          <div className="flex flex-wrap gap-1.5">
-            {AGENT_IDS.map((id) => {
-              const active = (filters.agent_ids ?? []).includes(id);
+          </span>
+          <div role="group" aria-labelledby={`${id}-tool`} className="flex flex-wrap gap-1.5">
+            {AGENT_IDS.map((agentId) => {
+              const active = (filters.agent_ids ?? []).includes(agentId);
               return (
                 <button
-                  key={id}
+                  key={agentId}
                   type="button"
-                  onClick={() => toggleAgent(id)}
+                  aria-pressed={active}
+                  onClick={() => toggleAgent(agentId)}
                 >
                   <Badge variant={active ? "accent" : "default"}>
-                    {AGENT_LABELS[id]}
+                    {AGENT_LABELS[agentId]}
                   </Badge>
                 </button>
               );
@@ -72,12 +76,14 @@ export function EventFilters({ filters, onChange }: Props) {
         <div className="flex gap-2 items-center">
           <div className="flex flex-col gap-1.5">
             <label
+              htmlFor={`${id}-from`}
               className="text-xs font-semibold uppercase tracking-dome"
               style={{ color: "var(--color-text-tertiary)" }}
             >
               {t.filters.from}
             </label>
             <input
+              id={`${id}-from`}
               type="date"
               value={filters.date_from ?? ""}
               onChange={(e) => update({ date_from: e.target.value || undefined })}
@@ -87,12 +93,14 @@ export function EventFilters({ filters, onChange }: Props) {
           </div>
           <div className="flex flex-col gap-1.5">
             <label
+              htmlFor={`${id}-to`}
               className="text-xs font-semibold uppercase tracking-dome"
               style={{ color: "var(--color-text-tertiary)" }}
             >
               {t.filters.to}
             </label>
             <input
+              id={`${id}-to`}
               type="date"
               value={filters.date_to ?? ""}
               onChange={(e) => update({ date_to: e.target.value || undefined })}
@@ -105,12 +113,14 @@ export function EventFilters({ filters, onChange }: Props) {
         {/* Human-in-loop */}
         <div className="flex flex-col gap-1.5">
           <label
+            htmlFor={`${id}-review`}
             className="text-xs font-semibold uppercase tracking-dome"
             style={{ color: "var(--color-text-tertiary)" }}
           >
             {t.filters.review}
           </label>
           <select
+            id={`${id}-review`}
             value={filters.human_in_loop ?? ""}
             onChange={(e) => update({ human_in_loop: e.target.value || undefined })}
             className={inputBase}
@@ -126,12 +136,14 @@ export function EventFilters({ filters, onChange }: Props) {
         {/* Min confidence */}
         <div className="flex flex-col gap-1.5">
           <label
+            htmlFor={`${id}-confidence`}
             className="text-xs font-semibold uppercase tracking-dome"
             style={{ color: "var(--color-text-tertiary)" }}
           >
             {t.filters.minConfidence}
           </label>
           <select
+            id={`${id}-confidence`}
             value={filters.min_confidence ?? ""}
             onChange={(e) => {
               const v = e.target.value;
